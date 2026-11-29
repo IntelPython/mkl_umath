@@ -286,3 +286,11 @@ def test_power_warnings(dtype, base, exponent, expected, pos):
     for args in ((x, y), (x, y[pos])):
         got = _power_warnings(mu.power, *args)
         assert got == expected, f"power{(base, exponent)} warned {got}"
+
+
+@pytest.mark.parametrize("func", umaths)
+def test_docstring(func):
+    # the ufunc must carry the docstring text, not the name of its C macro
+    doc = getattr(mu, func).__doc__
+    assert "DOC_" not in doc, f"'{func}' docstring is an unexpanded macro"
+    assert "Parameters" in doc, f"'{func}' docstring is missing its body"

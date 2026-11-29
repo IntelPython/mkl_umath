@@ -1,31 +1,24 @@
 # AGENTS.md — conda-recipe/
 
-Conda package build recipe for Intel channel distribution.
+The conda recipe, built against conda-forge only and kept aligned with
+conda-forge/mkl_umath-feedstock.
 
 ## Files
-- **meta.yaml** — package metadata, dependencies, build requirements
-- **build.sh** — Linux build script
-- **bld.bat** — Windows build script
-- **conda_build_config.yaml** — build matrix (Python versions, numpy pins)
-- **run_tests.{sh,bat}** — post-build test invocation
+- `meta.yaml` — package metadata, dependencies, and the package test
+- `build.sh` / `bld.bat` — `pip install` with `icx`. On Linux, `build.sh` links
+  MKL's GNU threading layer (`-Dmkl_threading=gnu_thread`); `bld.bat` keeps the
+  `intel_thread` default on Windows
+- `conda_build_config.yaml` — the Python versions CI builds, NumPy 2 and the
+  compiler pins. `ci/matrix.py` reads its `python:` list: one version per
+  line, no selectors
 
-## Build configuration
-- **Channels:** `https://software.repos.intel.com/python/conda`, `conda-forge`
-- **Python versions:** 3.10, 3.11, 3.12, 3.13, 3.14, 3.15
-- **Build system:** meson-python (via `python -m build`)
-- **Compilers:** Intel C compiler (icx)
-- **Dependencies:** mkl-devel, intel-openmp, dpcpp_{linux,win}-64, numpy
-
-## Build outputs
-- Conda package: `mkl_umath-<version>-<build>.conda`
-- Platform-specific: `linux-64/`, `win-64/`
-
-## CI usage
-- Built in `.github/workflows/conda-package.yml`
-- Artifacts uploaded per Python version
-- Test stage uses built artifacts from channel
-
-## Maintenance
-- Keep `conda_build_config.yaml` in sync with CI matrix
-- NumPy pin: must match Intel channel NumPy versions
-- MKL version: track oneAPI releases
+## Guardrails
+- Treat recipe files as canonical for packaging intent and dependency pins.
+- Run dependencies come from `run_exports`, including `llvm-openmp` and
+  NumPy's upper bound.
+- The version comes from the git tag (`GIT_DESCRIBE_TAG`).
+- `intel-ci.yml` builds this recipe with `ci/build.py`, which runs the package
+  test in `meta.yaml` (`pip check` and `pytest --pyargs mkl_umath`), and then
+  tests the built package in a separate job.
+- Wheels don't come from this recipe: `ci/build.py --system wheel` builds them
+  from `pyproject.toml`.

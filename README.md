@@ -1,4 +1,4 @@
-[![Conda package](https://github.com/IntelPython/mkl_umath/actions/workflows/conda-package.yml/badge.svg)](https://github.com/IntelPython/mkl_umath/actions/workflows/conda-package.yml)
+[![Intel CI](https://github.com/IntelPython/mkl_umath/actions/workflows/intel-ci.yml/badge.svg)](https://github.com/IntelPython/mkl_umath/actions/workflows/intel-ci.yml)
 [![Build using pip and pre-release NumPy](https://github.com/IntelPython/mkl_umath/actions/workflows/build_pip.yml/badge.svg)](https://github.com/IntelPython/mkl_umath/actions/workflows/build_pip.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/IntelPython/mkl_umath/badge)](https://securityscorecards.dev/viewer/?uri=github.com/IntelPython/mkl_umath)
 [![Coverity Scan Build Status](https://scan.coverity.com/projects/33201/badge.svg)](https://scan.coverity.com/projects/intelpython-mkl_umath)
@@ -121,3 +121,10 @@ then build against the existing installation with:
 ```sh
 CC=icx pip install --no-build-isolation --no-deps .
 ```
+
+---
+# Contributing
+
+See [CONTRIBUTING.md](https://github.com/IntelPython/mkl_umath/blob/main/CONTRIBUTING.md)
+for the development workflow: setting up a build environment, running the tests
+and lint hooks, code style, and what to include in a pull request.

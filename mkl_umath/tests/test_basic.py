@@ -28,6 +28,7 @@ import warnings
 import numpy as np
 import pytest
 
+import mkl_umath
 import mkl_umath._ufuncs as mu
 
 np.random.seed(42)
@@ -294,3 +295,10 @@ def test_docstring(func):
     doc = getattr(mu, func).__doc__
     assert "DOC_" not in doc, f"'{func}' docstring is an unexpanded macro"
     assert "Parameters" in doc, f"'{func}' docstring is missing its body"
+
+
+@pytest.mark.parametrize("func", umaths)
+def test_exported(func):
+    # every ufunc of _ufuncs is part of the public API
+    assert func in mkl_umath.__all__, f"'{func}' is missing from __all__"
+    assert getattr(mkl_umath, func, None) is getattr(mu, func)

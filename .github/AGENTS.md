@@ -15,6 +15,11 @@ CI/CD workflows and repo automation.
 - `coverity.yml` — Coverity static analysis (see `coverity/README.md`)
 - `openssf-scorecard.yml` — OpenSSF Scorecard
 - `zizmor.yml` — GitHub Actions security lint
+- `agent-guidance.yml` — checks the commands and paths named in every
+  `AGENTS.md` and in `copilot-instructions.md` against the tree with dokimi
+  (manifest `dokimi/repo.yaml`; names that are not in the tree, such as
+  generated or external ones, go in `.dokimi/scan.toml`); the `repo scan` report
+  goes to the job summary, and only a broken manifest fails the job
 
 The three pip workflows run `pytest --pyargs mkl_umath` against the editable
 install. `intel-ci.yml` installs each built conda package and wheel in a test
@@ -25,7 +30,8 @@ job of its own and runs the suite with `ci/test.py`.
 - `ISSUE_TEMPLATE/` — bug report and feature request forms; `config.yml` adds
   contact links that send security reports to Intel's vulnerability process
   and usage questions to the README
-- `dependabot.yml` — update schedule for GitHub Actions and pre-commit hooks
+- `dependabot.yml` — update schedule for GitHub Actions and pre-commit hooks;
+  it skips dokimi: bump the `uses:` SHA in `workflows/agent-guidance.yml` by hand
 - `CODEOWNERS` — default reviewers
 - `copilot-instructions.md` — behavior policy for coding agents
 

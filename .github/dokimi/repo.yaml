@@ -4,4 +4,4 @@ schema: repo_manifest.v1
 id: mkl_umath
 source: {url: https://github.com/IntelPython/mkl_umath}
 guidance:
-  globs: ["**/AGENTS.md"]
+  globs: ["**/AGENTS.md", ".github/copilot-instructions.md"]

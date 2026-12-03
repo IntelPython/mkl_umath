@@ -16,9 +16,10 @@ CI/CD workflows and repo automation.
 - `openssf-scorecard.yml` — OpenSSF Scorecard
 - `zizmor.yml` — GitHub Actions security lint
 - `agent-guidance.yml` — checks the commands and paths named in every
-  `AGENTS.md` against the tree with dokimi (manifest `dokimi/repo.yaml`); the
-  `repo scan` report goes to the job summary, and only a broken manifest fails
-  the job
+  `AGENTS.md` and in `copilot-instructions.md` against the tree with dokimi
+  (manifest `dokimi/repo.yaml`; names that are not in the tree, such as
+  generated or external ones, go in `.dokimi/scan.toml`); the `repo scan` report
+  goes to the job summary, and only a broken manifest fails the job
 
 The three pip workflows run `pytest --pyargs mkl_umath` against the editable
 install. `intel-ci.yml` installs each built conda package and wheel in a test

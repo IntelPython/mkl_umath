@@ -88,12 +88,6 @@ target/
 # pyenv python configuration file
 .python-version
 
-# generated numpy files
-mkl_umath/src/__umath_generated.c
-mkl_umath/src/mkl_umath_loops.c
-mkl_umath/src/mkl_umath_loops.h
-mkl_umath/src/_patch.c
-
 # ASV benchmark artifacts
 .asv/
 

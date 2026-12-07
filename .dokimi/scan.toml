@@ -26,3 +26,8 @@ reason = "the directory of the NumPy repository that _vendored/ was copied from"
 kind = "path"
 pattern = "Library/bin"
 reason = "the DLL directory of a Windows conda environment, outside the repository"
+
+[[ignore]]
+kind = "path"
+pattern = "conda-forge/mkl_umath-feedstock"
+reason = "conda-forge's feedstock repository on GitHub, not a path"

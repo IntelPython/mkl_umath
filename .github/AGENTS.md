@@ -22,8 +22,9 @@ CI/CD workflows and repo automation.
   name that no tracked file has, or a broken manifest fails the job, and an
   unresolved one only goes to the job summary; a name that is not in the tree,
   such as an external one, goes in `dokimi/scan.toml`, next to the manifest,
-  with a reason, and a name that a `meson.build` rule generates or a
-  `.gitignore` ignores needs no entry there
+  with a reason; a name that a `meson.build` rule generates or a `.gitignore`
+  ignores, or a path of a dependency `pyproject.toml` declares, needs no entry
+  there
 
 The three pip workflows run `pytest --pyargs mkl_umath` against the editable
 install. `intel-ci.yml` installs each built conda package and wheel in a test

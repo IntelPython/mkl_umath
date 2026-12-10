@@ -15,10 +15,10 @@ CI/CD workflows and repo automation.
 - `coverity.yml` — Coverity static analysis (see `coverity/README.md`)
 - `openssf-scorecard.yml` — OpenSSF Scorecard
 - `zizmor.yml` — GitHub Actions security lint
-- `agent-guidance.yml` — checks the commands and paths named in the agent
-  instruction files that the manifest `dokimi/repo.yaml` matches (every
-  `AGENTS.md` and `copilot-instructions.md` today), and the docs the manifest
-  lists to scan as well, against the tree with dokimi
+- `agent-guidance.yml` — checks the commands and paths named in every agent
+  instruction file (the `AGENTS.md` files and `copilot-instructions.md`
+  today), and in the docs the manifest `dokimi/repo.yaml` lists to scan as
+  well, against the tree with dokimi
   (names that are not in the tree, such as generated or external ones, go in
   `.dokimi/scan.toml`); a failed claim,
   including a backticked name that no tracked file has, or a broken manifest

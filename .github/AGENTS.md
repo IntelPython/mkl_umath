@@ -18,12 +18,11 @@ CI/CD workflows and repo automation.
 - `agent-guidance.yml` — checks the commands and paths named in every agent
   instruction file (the `AGENTS.md` files and `copilot-instructions.md`
   today), and in the docs the manifest `dokimi/repo.yaml` lists to scan as
-  well, against the tree with dokimi
-  (names that are not in the tree, such as generated or external ones, go in
-  `.dokimi/scan.toml`); a failed claim,
-  including a backticked name that no tracked file has, or a broken manifest
-  fails the job, and an unresolved claim only goes to the report in the job
-  summary
+  well, against the tree with dokimi; a failed claim, including a backticked
+  name that no tracked file has, or a broken manifest fails the job, and an
+  unresolved one only goes to the job summary; a name that is not in the tree,
+  such as an external one, goes in `dokimi/scan.toml`, next to the manifest,
+  with a reason
 
 The three pip workflows run `pytest --pyargs mkl_umath` against the editable
 install. `intel-ci.yml` installs each built conda package and wheel in a test

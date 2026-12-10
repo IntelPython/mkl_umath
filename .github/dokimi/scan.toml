@@ -1,5 +1,6 @@
 # Names the agent guidance uses that are not tracked in this repository. dokimi's repo scan
 # lists each one it cannot find as unresolved_ignored, with the reason, and never fails on it.
+# The scan reads this file from .github/dokimi/, next to the manifest, before .dokimi/.
 
 # A name that a tracked .gitignore ignores (such as .asv/) is a local output: ignored, with the rule.
 gitignored = "ignore"

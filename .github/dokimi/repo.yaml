@@ -14,10 +14,12 @@ guidance:
   # The docs the instruction files point to for setup, build, test and CI steps. dokimi checks
   # their claims too (also_scan) without counting them as instruction files, and a missing
   # one makes the scan incomplete, which fails the job.
-  # coverity/README.md is left out: most names in it are of Cython-generated code and of the
-  # CPython API, which the tree does not have.
+  # Of the tracked docs the guidance names, two are left out: CHANGELOG.md, which is history and
+  # names files and settings the tree no longer has, and coverity/README.md, where most names are
+  # of Cython-generated code and of the CPython API, which the tree does not have.
   also_scan:
     - CONTRIBUTING.md
+    - README.md
     - ci/README.md
     - benchmarks/README.md
     - _vendored/README.md

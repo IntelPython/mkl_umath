@@ -1,0 +1,160 @@
+# .code-review-bot.yml for IntelPython/mkl_umath
+# Per-file checks for changes to the files each glob names, drawn from review comments, fix commits and the
+# code. Repository-wide rules live in REVIEW.md.
+
+reviews:
+  enabled: true
+  automatic: true
+  drafts: false                 # drafts are reviewed when someone asks
+  base_branches:                # 188 of the last 200 merged PRs target main; backports go to maintenance/X.Y.x
+    - '^main$'
+    - '^maintenance/'
+  profile: chill
+
+# scope.exclude is left out on purpose: the tree has no lock or generated files, and the vendored
+# _vendored/conv_template.py and _vendored/process_src_template.py run in every build to expand the
+# loop templates, so a change to them must be seen.
+
+guidance:
+  path_instructions:
+    - path: 'mkl_umath/src/mkl_umath_loops.c.src'
+      instructions: >-
+        In mkl_umath_loops.c.src, check the MKL branch and the scalar fallback of a loop separately. The MKL
+        branch runs only above VML_TRANSCEDENTAL_THRESHOLD/VML_ASM_THRESHOLD/VML_D_THRESHOLD and only when
+        DISJOINT_OR_SAME(input, output) holds for each input the VML call reads as an array. A stride-0 operand
+        the loop reads into a value before the call needs no overlap check, and NumPy copies partially
+        overlapping operands before the loop: report neither. The fallback must match NumPy on special values:
+        fabs(in), not in > 0 ? in : -in (+NaN became -NaN, gh-269). Keep feclearexcept where a loop clears the
+        FP status, and the IS_BINARY_REDUCE branch where a loop has one. Behaviour gated on the NumPy version
+        follows the NumPy the package runs with, not the build-time headers. A new or changed loop needs
+        timings against stock NumPy, out-of-place and in-place.
+    - path: 'mkl_umath/src/ufuncsmodule.c'
+      instructions: >-
+        In ufuncsmodule.c, import_array() and import_umath() are macros that return NULL on failure, so they
+        stay before PyModule_Create, where an early return leaks nothing. The dict from PyModule_GetDict is
+        borrowed: never decref it.
+    - path: 'mkl_umath/src/_patch_numpy.pyx'
+      instructions: >-
+        In _patch_numpy.pyx, the saved original loops must survive until restore; patch/restore stay
+        serialized by the lock and balanced per thread (the lock does not make patching safe alongside NumPy
+        calls in other threads). Each malloc'd buffer is freed once on every path, and no uninitialized
+        pointer is freed (free(NULL) is fine). A change for a new NumPy Cython API (as for NumPy 2.5)
+        must still build and patch with every NumPy 2.x pyproject.toml allows. Do not ask for guards against a
+        ufunc with zero arguments or a zero loop count before malloc, which NumPy rules out, or for
+        multi-instance or concurrent patching: one patch object per process is by design.
+    - path: 'mkl_umath/generate_umath.py'
+      instructions: >-
+        In generate_umath.py, a ufunc left out of defdict keeps its commented placeholder with the reason, as
+        'maximum' (no dedicated MKL function) and 'remainder' (v?Remainder follows C's modulo) do.
+    - path: 'mkl_umath/__init__.py'
+      instructions: >-
+        In mkl_umath/__init__.py, _init_helper stays the first import: it adds the Windows DLL path the
+        extensions need to load.
+    - path: 'mkl_umath/patch.py'
+      instructions: >-
+        In mkl_umath/patch.py, install writes mkl_umath_patch.pth (it imports mkl_umath._patch_startup) and
+        uninstall removes that same file: install, status and uninstall stay symmetric, with a test in
+        test_cli.py.
+    - path: 'mkl_umath/*doc*.py'
+      instructions: >-
+        Each "numpy._core.umath.<name>" key that generate_umath.py passes to docstrings.get() needs an
+        add_newdoc entry in ufunc_docstrings_numpy2.py; generate_umath_doc.py turns the entries into DOC_
+        macros, and test_docstring fails if a ufunc docstring is still the macro name.
+    - path: 'mkl_umath/tests/*'
+      instructions: >-
+        In mkl_umath/tests, a test that patches NumPy restores it in the same thread (try/finally or the
+        mkl_umath() context manager). In test_freethreading.py, MKL_NUM_THREADS is set before NumPy is
+        imported.
+    - path: 'meson.*'
+      instructions: >-
+        In meson.build, a flag added, removed or moved in the GCC-syntax branch must be checked in the
+        MSVC-syntax branch and the reverse; a
+        compiler-specific workaround (the icx _Dcomplex probe) need not touch the other. Workarounds stay gated
+        by a cc.compiles probe with an error() when it fails. No unconditional -O3 or /Ox (buildtype
+        sets optimization). Generated sources (custom_target) stay in the sources of every target that
+        includes them. Keep -Dmkl_umath_loops_EXPORTS and rpath_link_args ($ORIGIN) on the targets. A
+        new top-level mkl_umath/*.py goes in py.install_sources.
+    - path: 'pyproject.toml'
+      instructions: >-
+        In pyproject.toml, the numpy >=2 floor at build and run time stays consistent with
+        conda-recipe/meta.yaml. A raised [build-system] floor applies only to isolated builds: the
+        --no-build-isolation pip lines in the workflows, CONTRIBUTING.md and README.md need it too.
+        Wheel runtime floors come from [tool.gh-ci.pin-compatible] and the icx version pinned in
+        [tool.cibuildwheel.linux] before-all, not hardcoded versions. The auditwheel --exclude and delvewheel
+        --no-dll lists match the libraries the wheels load from runtime wheels, with versions as globs
+        (libintlc.so.*). Linux LDFLAGS keep -Wl,--disable-new-dtags so the wheels get RPATH.
+    - path: 'conda-recipe/*'
+      instructions: >-
+        conda-recipe/ mirrors conda-forge/mkl_umath-feedstock: flag differences the PR does not explain;
+        build.sh keeps -Dmkl_threading=gnu_thread with llvm-openmp on Linux, as the feedstock does. Version
+        and build number come from GIT_DESCRIBE_TAG/GIT_DESCRIBE_NUMBER, never hardcoded. A raised host floor must not
+        drop a Python version conda_build_config.yaml lists. conda_build_config.yaml keeps one python
+        version per line, no selectors (ci/matrix.py reads it).
+    - path: '.github/workflows/*'
+      instructions: >-
+        In .github/workflows, flag a step that can pass without running its commands, such as a Windows batch
+        file (conda) called without CALL from a cmd step, which skipped the tests while the step passed. In
+        intel-ci.yml the test jobs wait for every build on purpose: do not ask for an if: that tests
+        the packages that built when another build failed.
+    - path: 'ci/*'
+      instructions: >-
+        ci/matrix.py builds intel-ci.yml's matrix from conda-recipe/conda_build_config.yaml and the
+        pyproject.toml classifiers: every leg must still build and test. ci/README.md must stay true about what
+        intel-ci.yml runs: it does not run benchmark.py or read config.yml's workflow, artifacts or benchmark
+        keys.
+    - path: 'benchmarks/*'
+      instructions: >-
+        In benchmarks/, benchmarks measure ufuncs mkl_umath patches, not linear algebra or ufuncs it
+        does not implement (e.g. maximum). Inputs come from np.random.default_rng(42); warmup calls stay in
+        setup. A change to the thread default in benchmarks/benchmarks/__init__.py or to a warmup invalidates
+        past results and must be called out.
+    - path: '_vendored/*'
+      instructions: >-
+        _vendored/ is copied from NumPy's numpy/_build_utils: diffs stay minimal and match upstream, no
+        refactors, and no style findings on conv_template.py or process_src_template.py.
+    - path: 'CHANGELOG.md'
+      instructions: >-
+        In CHANGELOG.md, an entry added on a branch cut before a release PR renamed ## [dev] (as gh-286 did to
+        [0.6.0]) still merges cleanly but lands in the released notes: compare its heading with main's current
+        CHANGELOG.md, not the branch's.
+    - path: 'mkl_umath/_version.py'
+      instructions: >-
+        A release PR changes mkl_umath/_version.py and renames ## [dev] in CHANGELOG.md together. A
+        backport to a maintenance/ branch carries its CHANGELOG entry back to main.
+    - path: '.pre-commit-config.yaml'
+      instructions: >-
+        In .pre-commit-config.yaml, keep the no-commit-to-branch hook guarding main and maintenance/.*.
+    - path: '*AGENTS.md'
+      instructions: >-
+        In benchmarks/AGENTS.md, paths are relative to benchmarks/, so the suite is under benchmarks/benchmarks/
+        from the root. A guardrail every agent must see goes in the root AGENTS.md, not only in a folder
+        AGENTS.md or .github/copilot-instructions.md, which most agents do not load.
+
+conversation:
+  ask: true
+  learnings: true
+
+approval:
+  enabled: false                # INACTIVE: the owners have not agreed to bot approval
+  classes: [docs]               # when turned on: documentation-only changes only
+  max_changed_lines: 200
+  never_paths:                  # build, CI, C extension, packaging and release files always need a person
+    - '.github/*'
+    - 'ci/*'
+    - 'meson.build'
+    - 'meson.options'
+    - 'pyproject.toml'
+    - 'conda-recipe/*'
+    - 'mkl_umath/src/*'
+    - 'mkl_umath/generate_umath*.py'
+    - 'mkl_umath/_version.py'
+    - '_vendored/*'
+    - '.pre-commit-config.yaml'
+    - '.clang-format'
+    - '.flake8'
+    - '.gitattributes'
+  skip_authors:
+    - 'dependabot[bot]'
+    - 'github-actions[bot]'
+  outside_contributors: false
+  self_resolved_threads: false

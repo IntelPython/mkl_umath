@@ -19,10 +19,12 @@ CI/CD workflows and repo automation.
   instruction file (the `AGENTS.md` files and `copilot-instructions.md`
   today), and in the docs the manifest `dokimi/repo.yaml` lists to scan as
   well, against the tree with dokimi; a failed claim, including a backticked
-  name that no tracked file has, or a broken manifest fails the job, and an
-  unresolved one only goes to the job summary; a name that is not in the tree,
-  such as an external one, goes in `dokimi/scan.toml`, next to the manifest,
-  with a reason; a name that a `meson.build` rule generates or a `.gitignore`
+  name that no tracked file has, or a broken manifest fails the job; on a pull
+  request, a claim the base commit fails too does not, and a claim that
+  resolved at the base and resolves nowhere now does; any other unresolved
+  claim only goes to the job summary; a name that is not in the tree, such as
+  an external one, goes in `dokimi/scan.toml`, next to the manifest, with a
+  reason; a name that a `meson.build` rule generates or a `.gitignore`
   ignores, or a path of a dependency `pyproject.toml` declares, needs no entry
   there
 

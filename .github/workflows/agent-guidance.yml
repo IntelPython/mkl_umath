@@ -4,7 +4,9 @@ name: Check agent guidance (dokimi)
 # files and .github/copilot-instructions.md today), and in the docs .github/dokimi/repo.yaml
 # lists to scan as well, against the tree, with no model and no secrets.
 # `repo validate` fails the job on a broken manifest, and `repo scan` on a failed claim or an
-# incomplete scan; unresolved claims only go to the job summary.
+# incomplete scan. On a pull request the scan of the base commit is the baseline: a claim the
+# base fails too does not fail the job, and a claim that resolved at the base and resolves nowhere
+# now does. Other unresolved claims only go to the job summary.
 
 on:
   push:
@@ -31,3 +33,5 @@ jobs:
     with:
       manifest: .github/dokimi/repo.yaml
       scan-fail-on: fail
+      # On a pull request, scan the base commit first and fail only on the claims the PR brings
+      scan-baseline: base

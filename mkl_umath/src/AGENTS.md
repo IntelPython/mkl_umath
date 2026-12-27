@@ -5,7 +5,7 @@ C and Cython sources for the ufunc loops and the patching extension.
 ## Key files
 - `mkl_umath_loops.c.src`, `mkl_umath_loops.h.src` — loop templates, expanded
   at build time by `_vendored/process_src_template.py` and compiled into the
-  `libmkl_umath_loops` shared library
+  `mkl_umath_loops` shared library
 - `ufuncsmodule.c` — the `_ufuncs` extension, built with the generated
   `__umath_generated.c`
 - `_patch_numpy.pyx` — the `_patch_numpy` extension; swaps loops into NumPy's

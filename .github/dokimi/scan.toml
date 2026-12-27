@@ -26,6 +26,11 @@ kind = "path"
 pattern = "conda-forge/mkl_umath-feedstock"
 reason = "conda-forge's feedstock repository on GitHub, not a path"
 
+[[ignore]]
+kind = "identifier"
+pattern = "run_exports"
+reason = "a conda-build key that the packages of the host environment set; meta.yaml has it only in a comment"
+
 # The docs the guidance names and the scan leaves out on purpose; the report names any other one.
 [[unscanned]]
 path = "CHANGELOG.md"

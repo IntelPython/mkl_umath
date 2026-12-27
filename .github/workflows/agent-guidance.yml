@@ -1,0 +1,38 @@
+name: Check agent guidance (dokimi)
+
+# Checks the commands, paths and targets named in every agent instruction file (the AGENTS.md
+# files and .github/copilot-instructions.md today), and in the docs .github/dokimi/repo.yaml
+# lists to scan as well, against the tree, with no model and no secrets.
+# `repo validate` fails the job on a broken manifest, and `repo scan` on a failed claim or an
+# incomplete scan. The commit before the change (the base of a pull request, the commit main held
+# before a push) is scanned too, so a claim that resolved there and resolves nowhere now, such as a
+# path under a renamed directory, fails as well. A pull request fails only on the failed claims it
+# brings, a push to main on every one. Other unresolved claims only go to the job summary.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  dokimi:
+    name: dokimi
+
+    permissions:
+      contents: read # needed to clone the repo
+
+    # One pin: the workflow installs the dokimi of its own commit. Bump it by hand (Dependabot skips dokimi)
+    uses: intel/dokimi/.github/workflows/repo-eval.yml@30217e447c26b988a912d7c72e1ddf6839a32d49 # main, 2026-12-26
+    with:
+      manifest: .github/dokimi/repo.yaml
+      scan-fail-on: fail
+      # Scan the commit before the change too, and compare the claims with it
+      scan-baseline: base

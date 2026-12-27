@@ -45,6 +45,8 @@ PyMODINIT_FUNC PyInit__ufuncs(void)
     import_array();
     import_umath();
 
+    mkl_umath_set_numpy_runtime_version(PyArray_RUNTIME_VERSION);
+
     m = PyModule_Create(&_ufuncs_module);
     if (m == NULL)
         return NULL;

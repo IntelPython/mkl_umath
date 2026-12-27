@@ -25,3 +25,12 @@ reason = "the DLL directory of a Windows conda environment, outside the reposito
 kind = "path"
 pattern = "conda-forge/mkl_umath-feedstock"
 reason = "conda-forge's feedstock repository on GitHub, not a path"
+
+# The docs the guidance names and the scan leaves out on purpose; the report names any other one.
+[[unscanned]]
+path = "CHANGELOG.md"
+reason = "release history, which names files and settings the tree no longer has"
+
+[[unscanned]]
+path = "coverity/README.md"
+reason = "most of its names are of Cython-generated code, which the tree does not have"
